@@ -83,8 +83,8 @@
 </main>
 
 <script>
-const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-const LIB  = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
+const CORE_DIR = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+const LIB_DIR  = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 
 const $ = id => document.getElementById(id);
 const drop = $('drop'), input = $('file'), go = $('go'), stop = $('stop');
@@ -113,7 +113,10 @@ function loadScript(src){
 
 async function engine(){
   if (ffmpeg) return ffmpeg;
-  if (!window.FFmpegWASM) { status.textContent = 'Motor indiriliyor (yaklaşık 32 MB, bir kere)…'; await loadScript(LIB); }
+  if (!window.FFmpegWASM) {
+    status.textContent = 'Motor indiriliyor (yaklaşık 32 MB, bir kere)…';
+    await loadScript(LIB_DIR + '/ffmpeg.js');
+  }
   const inst = new window.FFmpegWASM.FFmpeg();
   inst.on('progress', ({ progress }) => {
     const p = Math.max(0, Math.min(1, progress || 0));
@@ -124,8 +127,9 @@ async function engine(){
     }
   });
   await inst.load({
-    coreURL: await toBlobURL(CORE + '/ffmpeg-core.js', 'text/javascript'),
-    wasmURL: await toBlobURL(CORE + '/ffmpeg-core.wasm', 'application/wasm')
+    classWorkerURL: await toBlobURL(LIB_DIR + '/814.ffmpeg.js', 'text/javascript'),
+    coreURL: await toBlobURL(CORE_DIR + '/ffmpeg-core.js', 'text/javascript'),
+    wasmURL: await toBlobURL(CORE_DIR + '/ffmpeg-core.wasm', 'application/wasm')
   });
   ffmpeg = inst;
   return inst;
